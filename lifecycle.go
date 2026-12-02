@@ -279,17 +279,14 @@ func (m *Migrator) run(ctx context.Context, plan MigrationPlan) (MigrationState,
 	if len(state.ReindexCursor) > DefaultLimits().MaxQueryBytes {
 		return state, ErrInvalidMigrationPhase
 	}
-	if state.Phase == MigrationComplete {
-		return state, nil
-	}
-	if state.Phase == MigrationCreating || state.Phase == MigrationDispatching || state.Phase == MigrationCleaning {
-		return state, ErrMigrationRecovery
-	}
-	if state.Phase == MigrationRolledBack || state.Phase == MigrationCleaned {
-		return state, ErrInvalidMigrationPhase
-	}
 	switch state.Phase {
 	case MigrationPending, MigrationCreated, MigrationReindexing, MigrationReindexed, MigrationVerified:
+	case MigrationComplete:
+		return state, nil
+	case MigrationCreating, MigrationDispatching, MigrationCleaning:
+		return state, ErrMigrationRecovery
+	case MigrationRolledBack, MigrationCleaned:
+		fallthrough
 	default:
 		return state, ErrInvalidMigrationPhase
 	}
@@ -470,6 +467,9 @@ func (m *Migrator) cleanup(ctx context.Context, plan MigrationPlan) (MigrationSt
 	case MigrationRolledBack:
 		active = plan.SourceIndex
 		inactive = plan.Target.Name()
+	case MigrationPending, MigrationCreating, MigrationCreated, MigrationDispatching, MigrationReindexing,
+		MigrationReindexed, MigrationVerified, MigrationCleaning, MigrationCleaned:
+		fallthrough
 	default:
 		return state, ErrInvalidMigrationPhase
 	}

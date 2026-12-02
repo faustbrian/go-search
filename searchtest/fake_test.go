@@ -83,7 +83,7 @@ func TestFakeEnforcesExternalVersionsAndReportsPerItemOutcomes(t *testing.T) {
 	t.Parallel()
 
 	limits := search.DefaultLimits()
-	fake, _ := searchtest.NewFake(limits)
+	fake := succeeded[*searchtest.Fake](t)(searchtest.NewFake(limits))
 	document, _ := search.NewDocument("tenant-a", "events", "event-1", 3, json.RawMessage(`{"value":1}`), limits)
 	_, _ = fake.Write(t.Context(), search.IndexDocument(document), search.RefreshNone)
 
@@ -302,4 +302,16 @@ func mustDocument(t *testing.T, tenant, index, id string, version uint64, source
 		t.Fatal(err)
 	}
 	return document
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }

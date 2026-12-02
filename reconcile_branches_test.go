@@ -73,7 +73,7 @@ func TestInternalReconcilerValidationAndReaderFailures(t *testing.T) {
 	}
 	source := &branchReader{pages: []ReconciliationPage{{Done: true}}}
 	index := &branchReader{pages: []ReconciliationPage{{Done: true}}}
-	reconciler, _ := NewReconciler(source, index, repair, limits)
+	reconciler := succeeded[*Reconciler](t)(NewReconciler(source, index, repair, limits))
 	for _, request := range []ReconciliationRequest{{}, {Tenant: "t", Index: "i", PageSize: 0, MaxRecords: 1}, {Tenant: "t", Index: "i", PageSize: limits.MaxPageItems + 1, MaxRecords: 1}} {
 		if _, err := reconciler.Run(t.Context(), request); !errors.Is(err, ErrInvalidReconciliation) {
 			t.Fatal(err)
@@ -207,7 +207,7 @@ func TestInternalReconcilerRepairBranches(t *testing.T) {
 	source := &branchReader{pages: []ReconciliationPage{{Records: sourceRecords, Done: true}}}
 	index := &branchReader{pages: []ReconciliationPage{{Records: indexRecords, Done: true}}}
 	applied, _ := NewBulkResult([]ItemOutcome{{Position: 0, ID: "a", Action: ActionIndex, State: OutcomeApplied, Version: 3}, {Position: 1, ID: "b", Action: ActionDelete, State: OutcomeApplied, Version: 6}, {Position: 2, ID: "c", Action: ActionIndex, State: OutcomeApplied, Version: 2}})
-	reconciler, _ := NewReconcilerWithDeletionGuard(source, index, branchRepair{result: applied}, branchDeletionGuard{version: 6}, limits)
+	reconciler := succeeded[*Reconciler](t)(NewReconcilerWithDeletionGuard(source, index, branchRepair{result: applied}, branchDeletionGuard{version: 6}, limits))
 	report, err := reconciler.Run(t.Context(), request)
 	if err != nil || report.Repaired != 3 || len(report.Drift) != 4 {
 		t.Fatalf("report=%#v err=%v", report, err)
@@ -217,13 +217,13 @@ func TestInternalReconcilerRepairBranches(t *testing.T) {
 		return &branchReader{pages: []ReconciliationPage{{Records: []ReconciliationRecord{validBranchRecord(t, "a", 2)}, Done: true}}}, &branchReader{pages: []ReconciliationPage{{Done: true}}}
 	}
 	source, index = newReaders()
-	reconciler, _ = NewReconciler(source, index, branchRepair{err: errReconcileBranch}, limits)
+	reconciler = succeeded[*Reconciler](t)(NewReconciler(source, index, branchRepair{err: errReconcileBranch}, limits))
 	if _, err := reconciler.Run(t.Context(), request); !errors.Is(err, errReconcileBranch) {
 		t.Fatal(err)
 	}
 	partial, _ := NewBulkResult([]ItemOutcome{{Position: 0, ID: "a", Action: ActionIndex, State: OutcomeUnknown}})
 	source, index = newReaders()
-	reconciler, _ = NewReconciler(source, index, branchRepair{result: partial}, limits)
+	reconciler = succeeded[*Reconciler](t)(NewReconciler(source, index, branchRepair{result: partial}, limits))
 	if _, err := reconciler.Run(t.Context(), request); !errors.Is(err, ErrRepairPartial) {
 		t.Fatal(err)
 	}
@@ -232,20 +232,20 @@ func TestInternalReconcilerRepairBranches(t *testing.T) {
 		ID: "a", Version: 1, Digest: "digest", Document: malformedDocument,
 	}}, Done: true}}}
 	index = &branchReader{pages: []ReconciliationPage{{Done: true}}}
-	reconciler, _ = NewReconciler(source, index, branchRepair{}, limits)
+	reconciler = succeeded[*Reconciler](t)(NewReconciler(source, index, branchRepair{}, limits))
 	if _, err := reconciler.Run(t.Context(), request); !errors.Is(err, ErrMalformedReconciliation) {
 		t.Fatalf("malformed source document error = %v, want ErrMalformedReconciliation", err)
 	}
 	boundedBulk := limits
 	boundedBulk.MaxBulkBytes = 1
 	source, index = newReaders()
-	reconciler, _ = NewReconciler(source, index, branchRepair{}, boundedBulk)
+	reconciler = succeeded[*Reconciler](t)(NewReconciler(source, index, branchRepair{}, boundedBulk))
 	if _, err := reconciler.Run(t.Context(), request); !errors.Is(err, ErrBulkLimit) {
 		t.Fatalf("bounded repair batch error = %v, want ErrBulkLimit", err)
 	}
 	request.Repair = false
 	source, index = newReaders()
-	reconciler, _ = NewReconciler(source, index, branchRepair{}, limits)
+	reconciler = succeeded[*Reconciler](t)(NewReconciler(source, index, branchRepair{}, limits))
 	if report, err := reconciler.Run(t.Context(), request); err != nil || report.Repaired != 0 {
 		t.Fatal(err)
 	}
@@ -253,7 +253,7 @@ func TestInternalReconcilerRepairBranches(t *testing.T) {
 	source = &branchReader{pages: []ReconciliationPage{{Records: []ReconciliationRecord{validBranchRecord(t, "a", 1)}, Done: true}}}
 	index = &branchReader{pages: []ReconciliationPage{{Records: []ReconciliationRecord{IndexRecord("b", 1, "x")}, Done: true}}}
 	request.MaxRecords = 1
-	reconciler, _ = NewReconciler(source, index, branchRepair{}, limits)
+	reconciler = succeeded[*Reconciler](t)(NewReconciler(source, index, branchRepair{}, limits))
 	if _, err := reconciler.Run(t.Context(), request); !errors.Is(err, ErrReconciliationLimit) {
 		t.Fatal(err)
 	}
@@ -263,7 +263,7 @@ func TestInternalReconcilerRepairBranches(t *testing.T) {
 	request.Repair = true
 	source = &branchReader{pages: []ReconciliationPage{{Records: []ReconciliationRecord{validBranchRecord(t, "a", 1), validBranchRecord(t, "b", 1)}, Done: true}}}
 	index = &branchReader{pages: []ReconciliationPage{{Done: true}}}
-	reconciler, _ = NewReconciler(source, index, branchRepair{}, bounded)
+	reconciler = succeeded[*Reconciler](t)(NewReconciler(source, index, branchRepair{}, bounded))
 	if report, err := reconciler.Run(t.Context(), request); !errors.Is(err, ErrRepairPartial) || report.Complete {
 		t.Fatal(err)
 	}

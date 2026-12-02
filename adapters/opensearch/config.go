@@ -507,6 +507,8 @@ func configureHTTPTransport(transport *http.Transport, config Config) *http.Tran
 	case ProxyExplicit:
 		proxy := *config.Proxy.URL
 		transport.Proxy = http.ProxyURL(&proxy)
+	case ProxyDisabled:
+		fallthrough
 	default:
 		transport.Proxy = nil
 	}
@@ -593,7 +595,7 @@ func (transport *poolTransport) Stream(request *http.Request) (*http.Response, e
 	if response != nil {
 		status = response.StatusCode
 	}
-	finish := func() {
+	finish := func() { //nolint:contextcheck // finish runs later from the response body Close and reads the context from request.Context().
 		permit.complete(response, roundTripErr, true)
 		transport.telemetry.observe(request.Context(), transport.telemetry.event(operation, started, status, roundTripErr, transport.resilience.snapshot()))
 	}

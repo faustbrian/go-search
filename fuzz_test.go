@@ -49,7 +49,7 @@ func FuzzIndexDefinitionJSON(f *testing.F) {
 // or successful backend resource ownership.
 func FuzzCursorDecode(f *testing.F) {
 	now := time.Unix(1_800_000_000, 0)
-	codec, _ := search.NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 4096)
+	codec := succeeded[*search.CursorCodec](f)(search.NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 4096))
 	binding := search.CursorBinding{Tenant: "tenant", Index: "locations", QueryFingerprint: "query", IndexFingerprint: "mapping"}
 	valid, _ := codec.Encode(binding, search.CursorState{PointInTime: "pit", SortValues: []json.RawMessage{json.RawMessage(`"id"`)}, ExpiresAt: now.Add(time.Minute)})
 	f.Add(valid)

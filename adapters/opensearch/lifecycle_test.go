@@ -125,7 +125,7 @@ func TestLifecycleRequiresAuthorizationBeforeNetworkAccess(t *testing.T) {
 		MigrationID: "migration", Tenant: "tenant-a", Alias: "events-read",
 		ActiveIndex: "events-v2", ActiveFingerprint: "definition-v2",
 		InactiveIndex: "events-v1", InactiveFingerprint: "definition-v1",
-	}); !errors.Is(err, adapter.ErrLifecycleDenied) || strings.Contains(err.Error(), "private") {
+	}); !errors.Is(err, adapter.ErrLifecycleDenied) || strings.Contains(err.Error(), "private") { //nolint:nilaway // err.Error() runs only after errors.Is matched a sentinel, so err is non-nil.
 		t.Fatalf("CleanupIndex() error = %v", err)
 	}
 	if called {

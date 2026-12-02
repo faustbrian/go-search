@@ -53,6 +53,8 @@ func (c *Client) Bulk(ctx context.Context, request search.BulkRequest) (search.B
 		path += "?refresh=wait_for"
 	case search.RefreshImmediate:
 		path += "?refresh=true"
+	case search.RefreshNone:
+		// Other values need no handling here.
 	}
 	responseBody, err := c.executeContent(ctx, OperationBulk, http.MethodPost, path, body, "application/x-ndjson", http.StatusOK)
 	if err != nil {
@@ -122,7 +124,7 @@ func decodeBulkResponse(operations []search.WriteOperation, body []byte, expecte
 			responseAction = action
 			decoded = value
 		}
-		operation := operations[position]
+		operation := operations[position] //nolint:gosec // position ranges over payload.Items, whose length was checked equal to len(operations) above.
 		if len(expectedTargets) == 1 && (len(expectedTargets[0]) != len(operations) || decoded.Index != expectedTargets[0][position].PhysicalName) {
 			return search.BulkResult{}, ErrMalformedResponse
 		}

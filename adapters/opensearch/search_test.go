@@ -131,6 +131,9 @@ func TestSearchUsesPITSearchAfterAndSignedQueryBoundCursor(t *testing.T) {
 	if created != 1 || searched != 3 || deleted != 1 {
 		t.Fatalf("PIT calls = %d/%d/%d", created, searched, deleted)
 	}
+	if len(bodies) < 2 {
+		t.Fatalf("recorded search bodies = %d, want at least 2", len(bodies))
+	}
 	if _, exists := bodies[0]["search_after"]; exists {
 		t.Fatal("first request unexpectedly had search_after")
 	}

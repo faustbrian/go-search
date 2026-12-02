@@ -57,7 +57,7 @@ func TestReconcilerReportsSameVersionDivergenceWithoutUnsafeOverwrite(t *testing
 	source := &reconciliationReader{records: []search.ReconciliationRecord{search.SourceRecord(document)}}
 	indexed := &reconciliationReader{records: []search.ReconciliationRecord{search.IndexRecord("a", 2, "different")}}
 	repair := &repairIndexer{}
-	reconciler, _ := search.NewReconciler(source, indexed, repair, limits)
+	reconciler := succeeded[*search.Reconciler](t)(search.NewReconciler(source, indexed, repair, limits))
 
 	report, err := reconciler.Run(t.Context(), search.ReconciliationRequest{Tenant: "tenant-a", Index: "events", PageSize: 1, MaxRecords: 2, Repair: true})
 	if err != nil {

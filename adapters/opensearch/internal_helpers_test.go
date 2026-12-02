@@ -481,16 +481,16 @@ func TestInternalTelemetryResilienceAndMetricHelpers(t *testing.T) {
 	if _, err := newTelemetry(&TelemetryConfig{}); err == nil {
 		t.Fatal("telemetry accepted")
 	}
-	telemetry, _ := newTelemetry(nil)
-	telemetry.observe(t.Context(), TelemetryEvent{})
-	telemetry, _ = newTelemetry(&TelemetryConfig{Clock: time.Now, Observer: internalObserverFunc(func(context.Context, TelemetryEvent) error { panic("x") })})
-	telemetry.observe(t.Context(), TelemetryEvent{})
+	recorder := succeeded[*telemetry](t)(newTelemetry(nil))
+	recorder.observe(t.Context(), TelemetryEvent{})
+	recorder = succeeded[*telemetry](t)(newTelemetry(&TelemetryConfig{Clock: time.Now, Observer: internalObserverFunc(func(context.Context, TelemetryEvent) error { panic("x") })}))
+	recorder.observe(t.Context(), TelemetryEvent{})
 	for _, test := range []struct {
 		err      error
 		status   int
 		category TelemetryCategory
 	}{{ErrCredentials, 0, TelemetryCredentials}, {ErrBackpressure, 0, TelemetryBackpressure}, {ErrCircuitOpen, 0, TelemetryCircuitOpen}, {errors.New("x"), 0, TelemetryTransport}, {nil, 429, TelemetryOverloaded}, {nil, 400, TelemetryHTTPFailure}, {nil, 200, TelemetrySuccess}} {
-		event := telemetry.event(OperationInfo, time.Now().Add(time.Second), test.status, test.err, ResilienceSnapshot{})
+		event := recorder.event(OperationInfo, time.Now().Add(time.Second), test.status, test.err, ResilienceSnapshot{})
 		if event.Category != test.category || event.Duration < 0 {
 			t.Fatal(test, event)
 		}
@@ -503,7 +503,7 @@ func TestInternalTelemetryResilienceAndMetricHelpers(t *testing.T) {
 			t.Fatalf("resilience %#v accepted", config)
 		}
 	}
-	controller, _ := newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Millisecond, CircuitFailureThreshold: 1, CircuitOpenDuration: time.Second, Clock: time.Now})
+	controller := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Millisecond, CircuitFailureThreshold: 1, CircuitOpenDuration: time.Second, Clock: time.Now}))
 	//lint:ignore SA1012 Explicit nil-context validation is the contract under test.
 	if _, err := controller.acquire(nil); !errors.Is(err, ErrContextRequired) { //nolint:staticcheck // nil-context validation is the contract under test.
 		t.Fatal(err)
@@ -530,22 +530,22 @@ func TestInternalTelemetryResilienceAndMetricHelpers(t *testing.T) {
 	if snapshot := (*Client)(nil).ResilienceSnapshot(); snapshot.MaximumInFlight != 0 {
 		t.Fatal(snapshot)
 	}
-	queueController, _ := newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Second, CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now})
-	first, _ := queueController.acquire(t.Context())
+	queueController := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Second, CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now}))
+	first := succeeded[*resiliencePermit](t)(queueController.acquire(t.Context()))
 	queued := make(chan *resiliencePermit, 1)
 	go func() { permit, _ := queueController.acquire(context.Background()); queued <- permit }()
 	time.Sleep(time.Millisecond)
 	first.complete(internalResponse(200, "{}"), nil, true)
 	second := <-queued
 	second.complete(nil, nil, false)
-	timeoutController, _ := newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Millisecond, CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now})
-	held, _ := timeoutController.acquire(t.Context())
+	timeoutController := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Millisecond, CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now}))
+	held := succeeded[*resiliencePermit](t)(timeoutController.acquire(t.Context()))
 	if _, err := timeoutController.acquire(t.Context()); !errors.Is(err, ErrBackpressure) {
 		t.Fatal(err)
 	}
 	held.complete(internalResponse(200, "{}"), nil, true)
-	cancelController, _ := newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Second, CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now})
-	held, _ = cancelController.acquire(t.Context())
+	cancelController := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Second, CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now}))
+	held = succeeded[*resiliencePermit](t)(cancelController.acquire(t.Context()))
 	waitCtx, stop := context.WithCancel(t.Context())
 	waitResult := make(chan error, 1)
 	go func() { _, err := cancelController.acquire(waitCtx); waitResult <- err }()
@@ -556,8 +556,8 @@ func TestInternalTelemetryResilienceAndMetricHelpers(t *testing.T) {
 	}
 	held.complete(nil, nil, false)
 	now := time.Now()
-	probeController, _ := newResilienceController(ResilienceConfig{MaximumInFlight: 1, CircuitFailureThreshold: 1, CircuitOpenDuration: time.Second, Clock: func() time.Time { return now }})
-	probePermit, _ := probeController.acquire(t.Context())
+	probeController := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{MaximumInFlight: 1, CircuitFailureThreshold: 1, CircuitOpenDuration: time.Second, Clock: func() time.Time { return now }}))
+	probePermit := succeeded[*resiliencePermit](t)(probeController.acquire(t.Context()))
 	probePermit.complete(nil, errors.New("downstream"), true)
 	now = now.Add(2 * time.Second)
 	probePermit, err = probeController.acquire(t.Context())
@@ -584,8 +584,8 @@ func TestInternalReadBoundedStatusAndPoolPerform(t *testing.T) {
 	if status.Error() == "" || !errors.Is(status, ErrUnexpectedStatus) {
 		t.Fatal(status)
 	}
-	resilience, _ := newResilienceController(ResilienceConfig{})
-	telemetry, _ := newTelemetry(nil)
+	resilience := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{}))
+	telemetry := succeeded[*telemetry](t)(newTelemetry(nil))
 	endpoint, _ := url.Parse("https://host")
 	for index, next := range []http.RoundTripper{
 		internalRoundTripFunc(func(*http.Request) (*http.Response, error) { return nil, errors.New("x") }),

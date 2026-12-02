@@ -34,8 +34,8 @@ func TestRemainingTransportOutcomes(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	resilience, _ := newResilienceController(ResilienceConfig{})
-	telemetry, _ := newTelemetry(nil)
+	resilience := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{}))
+	telemetry := succeeded[*telemetry](t)(newTelemetry(nil))
 	endpoint, _ := url.Parse("https://host")
 	tests := []struct {
 		name string
@@ -145,7 +145,7 @@ func TestRemainingLifecycleAndReconciliationOutcomes(t *testing.T) {
 func TestRemainingResilienceOutcomes(t *testing.T) {
 	now := time.Now()
 	newController := func() *resilienceController {
-		controller, _ := newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Second, CircuitFailureThreshold: 1, CircuitOpenDuration: time.Second, Clock: func() time.Time { return now }})
+		controller := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Second, CircuitFailureThreshold: 1, CircuitOpenDuration: time.Second, Clock: func() time.Time { return now }}))
 		controller.openUntil = now.Add(-time.Second)
 		controller.tokens <- struct{}{}
 		return controller
@@ -262,5 +262,17 @@ func TestRemainingSearchAndExecutionOutcomes(t *testing.T) {
 		t.Fatal(err)
 	} else if failure := new(Failure); !errors.As(err, &failure) || failure.Category != FailureMalformed {
 		t.Fatal(err)
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

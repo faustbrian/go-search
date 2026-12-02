@@ -1,6 +1,7 @@
 package opensearch_test
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"strings"
@@ -14,7 +15,7 @@ func TestBenchmarkEvidenceValidatorRequiresEverySuccessfulSample(t *testing.T) {
 	if err := os.WriteFile(path, []byte(transcript), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if output, err := exec.Command("./scripts/check-benchmark-evidence.sh", path, "2").CombinedOutput(); err != nil {
+	if output, err := exec.CommandContext(context.Background(), "./scripts/check-benchmark-evidence.sh", path, "2").CombinedOutput(); err != nil {
 		t.Fatalf("valid transcript rejected: %v: %s", err, output)
 	}
 
@@ -22,7 +23,7 @@ func TestBenchmarkEvidenceValidatorRequiresEverySuccessfulSample(t *testing.T) {
 	if err := os.WriteFile(path, []byte(failed), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := exec.Command("./scripts/check-benchmark-evidence.sh", path, "2").Run(); err == nil {
+	if err := exec.CommandContext(context.Background(), "./scripts/check-benchmark-evidence.sh", path, "2").Run(); err == nil {
 		t.Fatal("failed benchmark transcript was accepted")
 	}
 
@@ -31,7 +32,7 @@ func TestBenchmarkEvidenceValidatorRequiresEverySuccessfulSample(t *testing.T) {
 	if err := os.WriteFile(path, []byte(missing), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := exec.Command("./scripts/check-benchmark-evidence.sh", path, "2").Run(); err == nil {
+	if err := exec.CommandContext(context.Background(), "./scripts/check-benchmark-evidence.sh", path, "2").Run(); err == nil {
 		t.Fatal("incomplete benchmark transcript was accepted")
 	}
 }

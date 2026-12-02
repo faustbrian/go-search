@@ -4,6 +4,9 @@
 
 ### Changed
 
+- Make enum switches list every value and document why the remaining
+  lint-floor findings are safe; behavior is unchanged.
+
 - Support exactly OpenSearch 2.19.8 and 3.10.1, replacing 2.19.6 and 3.8.0,
   with `opensearch-go/v4` v4.8.0 unchanged. `SupportedOpenSearchVersions` and the
   exported `OpenSearch2Version` and `OpenSearch3Version` constants now

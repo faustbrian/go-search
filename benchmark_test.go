@@ -26,7 +26,7 @@ func BenchmarkRequestFingerprint(b *testing.B) {
 // is not backend/PIT performance or a comparison across crypto implementations.
 func BenchmarkCursorRoundTrip(b *testing.B) {
 	now := time.Unix(1_800_000_000, 0)
-	codec, _ := search.NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 4096)
+	codec := succeeded[*search.CursorCodec](b)(search.NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 4096))
 	binding := search.CursorBinding{Tenant: "tenant-a", Index: "locations", QueryFingerprint: "query", IndexFingerprint: "mapping"}
 	state := search.CursorState{PointInTime: "pit", SortValues: []json.RawMessage{json.RawMessage(`"id-1"`)}, ExpiresAt: now.Add(time.Minute)}
 	b.ReportAllocs()
@@ -38,5 +38,17 @@ func BenchmarkCursorRoundTrip(b *testing.B) {
 		if _, err := codec.Decode(token, binding, search.DefaultLimits()); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

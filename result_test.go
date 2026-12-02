@@ -27,15 +27,15 @@ func TestResultOwnsHitsHighlightsAggregationsAndDiagnostics(t *testing.T) {
 	}
 
 	hits[0].Source[2] = 'X'
-	hits[0].Highlights["name"][0] = "changed"
-	aggregations["countries"][0] = '['
+	hits[0].Highlights["name"][0] = "changed" //nolint:nilaway // the literal above sets this key to a non-empty value.
+	aggregations["countries"][0] = '['        //nolint:nilaway // the literal above sets this key to a non-empty value.
 	got := result.Hits()
 	got[0].Source[2] = 'Y'
 	got[0].SortValues[0][0] = '9'
-	got[0].Highlights["name"][0] = "also changed"
+	got[0].Highlights["name"][0] = "also changed" //nolint:nilaway // Hits returns copies of the hits built above, which set this key to a non-empty value.
 
 	got = result.Hits()
-	if string(got[0].Source) != `{"name":"Helsinki"}` || got[0].Highlights["name"][0] != "<em>Hel</em>sinki" || string(result.Aggregations()["countries"]) != `{"buckets":[{"key":"FI","doc_count":1}]}` {
+	if string(got[0].Source) != `{"name":"Helsinki"}` || got[0].Highlights["name"][0] != "<em>Hel</em>sinki" || string(result.Aggregations()["countries"]) != `{"buckets":[{"key":"FI","doc_count":1}]}` { //nolint:nilaway // Hits returns copies of the hits built above, which set this key to a non-empty value.
 		t.Fatalf("result ownership was not preserved: %#v", result)
 	}
 	if result.NextCursor() != "next" || result.Total().Value != 1 {

@@ -80,7 +80,7 @@ func TestMigrationCheckpointsEveryReindexStepAndRejectsPlanDrift(t *testing.T) {
 	definition, _ := search.NewIndexDefinition("events-v2", json.RawMessage(`{}`), json.RawMessage(`{}`), search.DefaultLimits())
 	backend := &lifecycleBackend{alias: "events-v1", reindexSteps: 4}
 	store := &migrationStore{}
-	migrator, _ := search.NewMigrator(backend, store, &lifecycleAuthorizer{}, &lifecycleObserver{})
+	migrator := succeeded[*search.Migrator](t)(search.NewMigrator(backend, store, &lifecycleAuthorizer{}, &lifecycleObserver{}))
 	plan := search.MigrationPlan{ID: "migration-2", Tenant: "tenant-a", Alias: "events-read", SourceIndex: "events-v1", SourceFingerprint: definition.Fingerprint(), Target: definition, MaxReindexSteps: 2}
 
 	state, err := migrator.Run(t.Context(), plan)

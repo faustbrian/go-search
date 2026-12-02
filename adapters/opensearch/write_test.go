@@ -313,6 +313,8 @@ func mustWriteOperation(t *testing.T, action search.WriteAction) search.WriteOpe
 		return search.IndexDocument(document)
 	case search.ActionUpsert:
 		return search.UpsertDocument(document)
+	case search.ActionUpdate, search.ActionDelete:
+		fallthrough
 	default:
 		t.Fatalf("unsupported test action %q", action)
 		return search.WriteOperation{}

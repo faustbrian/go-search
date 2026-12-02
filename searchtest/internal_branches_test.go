@@ -76,7 +76,7 @@ func TestInternalFakeRejectsNewDeleteTombstoneAtCapacity(t *testing.T) {
 }
 
 func TestInternalFakeSearchAndMatchingBranches(t *testing.T) {
-	fake, _ := NewFake(search.DefaultLimits())
+	fake := succeeded[*Fake](t)(NewFake(search.DefaultLimits()))
 	operations := []search.WriteOperation{
 		fakeBranchOperation(search.ActionIndex, "a", 1, `{"name":"alpha","country":"FI","nested":{"code":"A"}}`),
 		fakeBranchOperation(search.ActionIndex, "b", 1, `{"name":"beta","country":"SE"}`),
@@ -147,5 +147,17 @@ func TestInternalFakeSearchAndMatchingBranches(t *testing.T) {
 	}
 	if _, ok := lookup(map[string]any{"nested": "text"}, "nested.code"); ok {
 		t.Fatal("non-object path found")
+	}
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
 	}
 }

@@ -87,7 +87,10 @@ func lifecycleBranchPlan(t *testing.T) (MigrationPlan, string) {
 }
 
 func newBranchMigrator(backend *branchLifecycleBackend, store *branchMigrationStore, authErr, observerErr error) *Migrator {
-	migrator, _ := NewMigrator(backend, store, branchAuthorizer{authErr}, branchObserver{observerErr})
+	migrator, err := NewMigrator(backend, store, branchAuthorizer{authErr}, branchObserver{observerErr})
+	if err != nil {
+		panic(err)
+	}
 	return migrator
 }
 
@@ -487,4 +490,16 @@ func TestMigrationAcceptsExactReindexCursorBoundaries(t *testing.T) {
 			t.Fatalf("Run() state/error = %#v/%v", state, err)
 		}
 	})
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }

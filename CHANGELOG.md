@@ -4,6 +4,11 @@ All notable changes to this module are documented here.
 
 ## Unreleased
 
+### Changed
+
+- Make enum switches list every value and fold the migration phase checks
+  into one switch for the golib lint floor; behavior is unchanged.
+
 ### Documentation
 
 - Distinguish classified OpenSearch lifecycle guard error presentation from

@@ -189,17 +189,17 @@ func runVersionConformance(ctx context.Context, config ConformanceConfig) error 
 	}
 	written, err := config.Adapter.Write(ctx, search.IndexDocument(document), config.Refresh)
 	if err != nil || written.State != search.OutcomeApplied {
-		return fmt.Errorf("searchtest conformance: write %s: outcome=%#v error=%v", fixture.id, written, err)
+		return fmt.Errorf("searchtest conformance: write %s: outcome=%#v error=%v", fixture.id, written, err) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 	}
 	deleted, err := config.Adapter.Write(ctx,
 		search.DeleteDocument(config.TenantA, config.LogicalIndex, fixture.id, 3), config.Refresh)
 	if err != nil || deleted.State != search.OutcomeApplied {
-		return fmt.Errorf("searchtest conformance: delete before stale write: outcome=%#v error=%v", deleted, err)
+		return fmt.Errorf("searchtest conformance: delete before stale write: outcome=%#v error=%v", deleted, err) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 	}
 	document.Version = 2
 	stale, err := config.Adapter.Write(ctx, search.IndexDocument(document), config.Refresh)
 	if stale.State != search.OutcomeVersionConflict {
-		return fmt.Errorf("searchtest conformance: stale write after delete: outcome=%#v error=%v", stale, err)
+		return fmt.Errorf("searchtest conformance: stale write after delete: outcome=%#v error=%v", stale, err) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 	}
 	return nil
 }
@@ -221,7 +221,7 @@ func runBulkConformance(ctx context.Context, config ConformanceConfig) error {
 	}
 	written, err := config.Adapter.Write(ctx, search.IndexDocument(documents[0]), config.Refresh)
 	if err != nil || written.State != search.OutcomeApplied {
-		return fmt.Errorf("searchtest conformance: write bulk-conflict: outcome=%#v error=%v", written, err)
+		return fmt.Errorf("searchtest conformance: write bulk-conflict: outcome=%#v error=%v", written, err) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 	}
 	operations := []search.WriteOperation{
 		search.IndexDocument(documents[1]),
@@ -261,7 +261,7 @@ func writeFixture(ctx context.Context, config ConformanceConfig, tenant string, 
 	}
 	outcome, err := config.Adapter.Write(ctx, search.IndexDocument(document), config.Refresh)
 	if err != nil || outcome.State != search.OutcomeApplied {
-		return fmt.Errorf("searchtest conformance: write %s: outcome=%#v error=%v", fixture.id, outcome, err)
+		return fmt.Errorf("searchtest conformance: write %s: outcome=%#v error=%v", fixture.id, outcome, err) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 	}
 	return nil
 }

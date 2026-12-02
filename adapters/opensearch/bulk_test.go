@@ -110,6 +110,8 @@ func TestBulkAcceptsEverySupportedSuccessStatus(t *testing.T) {
 				operation = search.IndexDocument(document)
 			case search.ActionUpsert:
 				operation = search.UpsertDocument(document)
+			case search.ActionUpdate, search.ActionDelete:
+				// Other values need no handling here.
 			}
 
 			result, err := client.Bulk(t.Context(), search.BulkRequest{

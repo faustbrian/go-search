@@ -179,7 +179,7 @@ func runTrackLocationProjection(ctx context.Context, output io.Writer) error {
 		return errors.New("owned transport was not closed")
 	}
 	if _, err := client.Capabilities(ctx); !errors.Is(err, opensearch.ErrClosed) {
-		return fmt.Errorf("post-close capability error = %v, want ErrClosed", err)
+		return fmt.Errorf("post-close capability error = %v, want ErrClosed", err) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 	}
 	return nil
 }

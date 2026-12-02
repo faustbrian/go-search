@@ -51,7 +51,7 @@ func TestEvidenceStressConcurrentInfoHasNoLostOutcomes(t *testing.T) {
 			for range callsPerWorker {
 				info, err := client.Info(ctx)
 				if err != nil || info.Version != "3.8.0" {
-					errors <- fmt.Errorf("Info() = %#v/%v", info, err)
+					errors <- fmt.Errorf("Info() = %#v/%v", info, err) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 					return
 				}
 			}

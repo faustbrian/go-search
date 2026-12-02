@@ -356,8 +356,8 @@ func (validCredentialsWithError) Credentials(context.Context) (BasicCredentials,
 }
 
 func TestPoolRotationAndEndpointOrder(t *testing.T) {
-	resilience, _ := newResilienceController(ResilienceConfig{})
-	telemetry, _ := newTelemetry(nil)
+	resilience := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{}))
+	telemetry := succeeded[*telemetry](t)(newTelemetry(nil))
 	first, _ := url.Parse("https://first.example")
 	second, _ := url.Parse("https://second.example")
 	third, _ := url.Parse("https://third.example")
@@ -466,7 +466,7 @@ func TestFailureDiagnosticAndClassificationContract(t *testing.T) {
 		t.Fatalf("cursor resource-not-found classification = %#v/%v", classifiedFailure, classified)
 	}
 	unrelated := responseFailure(OperationInfo, http.StatusNotFound, []byte(`{"error":{"type":"resource_not_found_exception"}}`))
-	if classifyPITSearchFailure(unrelated) != unrelated {
+	if classifyPITSearchFailure(unrelated) != unrelated { //nolint:errorlint // the test asserts the classifier returns the same error value unchanged.
 		t.Fatal("non-search failure was reclassified as PIT expiry")
 	}
 	for _, test := range []struct {
@@ -880,11 +880,11 @@ func TestResilienceCountersAndQueueBoundaries(t *testing.T) {
 	}
 	second.complete(internalResponse(200, `{}`), nil, true)
 
-	timeout, _ := newResilienceController(ResilienceConfig{
+	timeout := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{
 		MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Millisecond,
 		CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now,
-	})
-	held, _ := timeout.acquire(t.Context())
+	}))
+	held := succeeded[*resiliencePermit](t)(timeout.acquire(t.Context()))
 	if _, err := timeout.acquire(t.Context()); !errors.Is(err, ErrBackpressure) {
 		t.Fatal(err)
 	}
@@ -892,11 +892,11 @@ func TestResilienceCountersAndQueueBoundaries(t *testing.T) {
 		t.Fatal(snapshot)
 	}
 	held.complete(internalResponse(200, `{}`), nil, true)
-	deadlineController, _ := newResilienceController(ResilienceConfig{
+	deadlineController := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{
 		MaximumInFlight: 1, MaximumQueued: 1, MaximumQueueWait: time.Second,
 		CircuitFailureThreshold: 2, CircuitOpenDuration: time.Second, Clock: time.Now,
-	})
-	deadlineHeld, _ := deadlineController.acquire(t.Context())
+	}))
+	deadlineHeld := succeeded[*resiliencePermit](t)(deadlineController.acquire(t.Context()))
 	deadlineContext, cancelDeadline := context.WithTimeout(t.Context(), 5*time.Millisecond)
 	defer cancelDeadline()
 	if _, err := deadlineController.acquire(deadlineContext); !errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrBackpressure) {
@@ -905,11 +905,11 @@ func TestResilienceCountersAndQueueBoundaries(t *testing.T) {
 	deadlineHeld.complete(internalResponse(200, `{}`), nil, true)
 
 	now := time.Now()
-	circuit, _ := newResilienceController(ResilienceConfig{
+	circuit := succeeded[*resilienceController](t)(newResilienceController(ResilienceConfig{
 		MaximumInFlight: 1, CircuitFailureThreshold: 1, CircuitOpenDuration: time.Minute,
 		Clock: func() time.Time { return now },
-	})
-	permit, _ := circuit.acquire(t.Context())
+	}))
+	permit := succeeded[*resiliencePermit](t)(circuit.acquire(t.Context()))
 	permit.complete(internalResponse(503, `{}`), nil, true)
 	if snapshot := circuit.snapshot(); !snapshot.CircuitOpen || snapshot.ConsecutiveFailures != 1 || snapshot.Admissions != 1 {
 		t.Fatal(snapshot)

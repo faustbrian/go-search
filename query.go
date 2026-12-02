@@ -835,6 +835,8 @@ func (b *requestInputBudget) value(value Value) bool {
 		return b.consume(len(value.text))
 	case KindNull, KindBool, KindGeo:
 		return true
+	case KindArray, KindObject:
+		fallthrough
 	default:
 		return false
 	}
@@ -885,6 +887,8 @@ func validTermValue(value Value) bool {
 	switch value.kind {
 	case KindString, KindNumber, KindBool, KindTime:
 		return true
+	case KindNull, KindGeo, KindArray, KindObject:
+		fallthrough
 	default:
 		return false
 	}
@@ -894,6 +898,8 @@ func validRangeValue(value Value) bool {
 	switch value.kind {
 	case KindString, KindNumber, KindTime:
 		return true
+	case KindNull, KindBool, KindGeo, KindArray, KindObject:
+		fallthrough
 	default:
 		return false
 	}

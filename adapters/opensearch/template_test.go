@@ -19,7 +19,7 @@ func TestIndexTemplatesUseAuthorizedComposableTemplateAPI(t *testing.T) {
 	t.Parallel()
 	requests := make(chan *http.Request, 2)
 	server := httptest.NewTLSServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		requests <- request.Clone(context.Background())
+		requests <- request.Clone(context.WithoutCancel(request.Context()))
 		body, _ := io.ReadAll(request.Body)
 		if request.Method == http.MethodPut && !json.Valid(body) {
 			t.Errorf("template body is invalid: %s", body)

@@ -418,7 +418,7 @@ func signedCursorForTest(codec *CursorCodec, envelope cursorEnvelope) string {
 
 func TestInternalCursorBranches(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
-	codec, _ := NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 4096)
+	codec := succeeded[*CursorCodec](t)(NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 4096))
 	binding := CursorBinding{Tenant: "t", Index: "i", QueryFingerprint: "q", IndexFingerprint: "f"}
 	for _, state := range []CursorState{{}, {PointInTime: "p", SortValues: []json.RawMessage{json.RawMessage(`1`)}, ExpiresAt: now}, {PointInTime: "p", SortValues: []json.RawMessage{json.RawMessage(`1`)}, Page: -1, ExpiresAt: now.Add(time.Second)}} {
 		if _, err := codec.Encode(binding, state); err == nil {
@@ -457,7 +457,7 @@ func TestInternalCursorBranches(t *testing.T) {
 	if _, err := codec.Encode(binding, invalidRaw); err == nil {
 		t.Fatal("invalid raw sort encoded")
 	}
-	smallCodec, _ := NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 8)
+	smallCodec := succeeded[*CursorCodec](t)(NewCursorCodec([]byte("0123456789abcdef0123456789abcdef"), func() time.Time { return now }, 8))
 	if _, err := smallCodec.Encode(binding, CursorState{PointInTime: "p", SortValues: []json.RawMessage{json.RawMessage(`1`)}, ExpiresAt: now.Add(time.Second)}); err == nil {
 		t.Fatal("oversized cursor encoded")
 	}
@@ -542,7 +542,7 @@ func TestInternalWriteProjectionAndResultBranches(t *testing.T) {
 	if _, err := NewProjectionConsumer(nil); err == nil {
 		t.Fatal("nil indexer accepted")
 	}
-	consumer, _ := NewProjectionConsumer(recordingIndexer{outcome: ItemOutcome{ID: "id"}})
+	consumer := succeeded[*ProjectionConsumer](t)(NewProjectionConsumer(recordingIndexer{outcome: ItemOutcome{ID: "id"}}))
 	if outcome, err := consumer.Handle(t.Context(), event, RefreshNone); err != nil || outcome.ID != "id" {
 		t.Fatal(err)
 	}

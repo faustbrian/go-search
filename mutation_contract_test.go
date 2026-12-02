@@ -148,7 +148,7 @@ func TestMutationContractCursorBoundaries(t *testing.T) {
 	if _, err := NewCursorCodec(key, func() time.Time { return now }, 0); !errors.Is(err, ErrInvalidCursorCodec) {
 		t.Fatal(err)
 	}
-	codec, _ := NewCursorCodec(key, func() time.Time { return now }, 4096)
+	codec := succeeded[*CursorCodec](t)(NewCursorCodec(key, func() time.Time { return now }, 4096))
 	binding := CursorBinding{Tenant: "t", Index: "i", QueryFingerprint: "q", IndexFingerprint: "f"}
 	base := CursorState{PointInTime: "pit", SortValues: []json.RawMessage{json.RawMessage(`1`)}, ExpiresAt: now.Add(time.Nanosecond)}
 	inputBytes := len(binding.Tenant) + len(binding.Index) + len(binding.QueryFingerprint) + len(binding.IndexFingerprint) + len(base.PointInTime) + len(base.SortValues) + len(base.SortValues[0])
@@ -176,14 +176,14 @@ func TestMutationContractCursorBoundaries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	exactCodec, _ := NewCursorCodec(key, func() time.Time { return now }, len(token))
+	exactCodec := succeeded[*CursorCodec](t)(NewCursorCodec(key, func() time.Time { return now }, len(token)))
 	if _, err := exactCodec.Encode(binding, base); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := exactCodec.Decode(token, binding, DefaultLimits()); err != nil {
 		t.Fatal(err)
 	}
-	shortCodec, _ := NewCursorCodec(key, func() time.Time { return now }, len(token)-1)
+	shortCodec := succeeded[*CursorCodec](t)(NewCursorCodec(key, func() time.Time { return now }, len(token)-1))
 	if _, err := shortCodec.Encode(binding, base); !errors.Is(err, ErrInvalidCursor) {
 		t.Fatal(err)
 	}
@@ -726,12 +726,12 @@ func TestMutationContractReconciliationBoundaries(t *testing.T) {
 	for _, mutate := range []func(*ReconciliationRequest){func(r *ReconciliationRequest) { r.Tenant = "" }, func(r *ReconciliationRequest) { r.Index = "" }, func(r *ReconciliationRequest) { r.PageSize = 0 }, func(r *ReconciliationRequest) { r.PageSize = limits.MaxPageItems + 1 }, func(r *ReconciliationRequest) { r.MaxRecords = 0 }} {
 		request := validRequest
 		mutate(&request)
-		reconciler, _ := NewReconciler(&branchReader{pages: []ReconciliationPage{{Done: true}}}, &branchReader{pages: []ReconciliationPage{{Done: true}}}, branchRepair{}, limits)
+		reconciler := succeeded[*Reconciler](t)(NewReconciler(&branchReader{pages: []ReconciliationPage{{Done: true}}}, &branchReader{pages: []ReconciliationPage{{Done: true}}}, branchRepair{}, limits))
 		if _, err := reconciler.Run(t.Context(), request); !errors.Is(err, ErrInvalidReconciliation) {
 			t.Fatal(request, err)
 		}
 	}
-	reconciler, _ := NewReconciler(&branchReader{pages: []ReconciliationPage{{Done: true}}}, &branchReader{pages: []ReconciliationPage{{Done: true}}}, branchRepair{}, limits)
+	reconciler := succeeded[*Reconciler](t)(NewReconciler(&branchReader{pages: []ReconciliationPage{{Done: true}}}, &branchReader{pages: []ReconciliationPage{{Done: true}}}, branchRepair{}, limits))
 	if _, err := reconciler.Run(t.Context(), validRequest); err != nil {
 		t.Fatal(err)
 	}

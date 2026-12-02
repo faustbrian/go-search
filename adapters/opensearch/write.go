@@ -57,6 +57,8 @@ func (c *Client) Write(ctx context.Context, operation search.WriteOperation, ref
 		query.Set("refresh", "wait_for")
 	case search.RefreshImmediate:
 		query.Set("refresh", "true")
+	case search.RefreshNone:
+		// Other values need no handling here.
 	}
 	path := "/" + target.Name + "/_doc/" + url.PathEscape(operation.ID) + "?" + query.Encode()
 	responseBody, status, err := c.executeWrite(ctx, method, path, body)
@@ -89,7 +91,7 @@ func (c *Client) executeWrite(ctx context.Context, method, path string, body []b
 	defer cancel()
 	request, _ := http.NewRequestWithContext(requestCtx, method, path, bytes.NewReader(body))
 	if body != nil {
-		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("Content-Type", "application/json") //nolint:nilaway // method is PUT or DELETE, ctx was checked non-nil, and the path is built from a validated index name, an escaped ID and an encoded query, so the request cannot fail to build.
 	}
 	response, transportErr := c.client.Stream(request)
 	if response == nil {
@@ -148,6 +150,8 @@ func validAppliedWriteResult(action search.WriteAction, status int, result strin
 		return status == http.StatusOK && result == "updated" || status == http.StatusCreated && result == "created"
 	case search.ActionDelete:
 		return status == http.StatusOK && result == "deleted"
+	case search.ActionUpdate:
+		fallthrough
 	default:
 		return false
 	}

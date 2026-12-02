@@ -170,7 +170,7 @@ func TestCutoverAliasHidesGuardFailureDetails(t *testing.T) {
 		}),
 	)
 	_, err := client.CutoverAlias(t.Context(), "tenant", "events-read", "events-v1", "events-v2", "definition-v2")
-	if !errors.Is(err, adapter.ErrLifecycleCutoverGuardRejected) || errors.Is(err, private) || strings.Contains(err.Error(), "credential") {
+	if !errors.Is(err, adapter.ErrLifecycleCutoverGuardRejected) || errors.Is(err, private) || strings.Contains(err.Error(), "credential") { //nolint:nilaway // err.Error() runs only after errors.Is matched a sentinel, so err is non-nil.
 		t.Fatalf("CutoverAlias() error = %v", err)
 	}
 }
@@ -478,7 +478,7 @@ func TestCutoverAliasRedactsVerifierFailure(t *testing.T) {
 	var failure *adapter.Failure
 	if !errors.Is(err, adapter.ErrLifecycleRejected) || errors.Is(err, adapter.ErrLifecycleCutoverGuardRejected) || !errors.As(err, &failure) ||
 		failure.Operation != adapter.OperationVerifyIndex || failure.Category != adapter.FailureRejected || !failure.OutcomeKnown ||
-		errors.Is(err, private) || strings.Contains(err.Error(), "credential") {
+		errors.Is(err, private) || strings.Contains(err.Error(), "credential") { //nolint:nilaway // err.Error() runs only after errors.Is matched a sentinel, so err is non-nil.
 		t.Fatalf("CutoverAlias() error = %v", err)
 	}
 }
@@ -532,7 +532,7 @@ func TestCutoverAliasHidesGuardFailureAfterCompletedCallback(t *testing.T) {
 	var failure *adapter.Failure
 	if !errors.Is(err, adapter.ErrLifecycleCutoverGuardRejected) || !errors.As(err, &failure) ||
 		failure.Operation != adapter.OperationSwapAlias || failure.Category != adapter.FailureRejected || !failure.OutcomeKnown ||
-		errors.Is(err, private) || strings.Contains(err.Error(), "credential") || !report.Verified {
+		errors.Is(err, private) || strings.Contains(err.Error(), "credential") || !report.Verified { //nolint:nilaway // err.Error() runs only after errors.Is matched a sentinel, so err is non-nil.
 		t.Fatalf("CutoverAlias() report/error = %#v/%v", report, err)
 	}
 }

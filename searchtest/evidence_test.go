@@ -46,7 +46,7 @@ func TestEvidenceStressFakeConcurrentTenantIsolation(t *testing.T) {
 			}
 			result, bulkErr := fake.Bulk(ctx, search.BulkRequest{Operations: operations, Refresh: search.RefreshWaitFor})
 			if bulkErr != nil || result.Partial() {
-				errors <- fmt.Errorf("bulk tenant %s: partial=%t error=%v", tenant, result.Partial(), bulkErr)
+				errors <- fmt.Errorf("bulk tenant %s: partial=%t error=%v", tenant, result.Partial(), bulkErr) //nolint:errorlint // err may be nil here, and %w would print %!w(<nil>).
 				return
 			}
 		}()
