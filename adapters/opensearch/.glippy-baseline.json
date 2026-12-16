@@ -79,6 +79,13 @@
       "count": 13
     },
     {
+      "rule_id": "nil-flow",
+      "path": "mutation_contract_test.go",
+      "message_key": "nil-map-write",
+      "source_fingerprint": "05b4ee1cdd0e0d5522d788ff198b0f16f8f65183045c75d02885f4ddd02022a6",
+      "count": 1
+    },
+    {
       "rule_id": "resource-not-closed",
       "path": "mutation_contract_test.go",
       "message_key": "resource-not-closed",
