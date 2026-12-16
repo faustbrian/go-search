@@ -93,6 +93,13 @@
       "count": 1
     },
     {
+      "rule_id": "context/no-background",
+      "path": "search.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "c0310878c35a5f871309b5a27cb9e2fbd2a4b5a6bec1304a6df5f3a6dbd9b691",
+      "count": 2
+    },
+    {
       "rule_id": "unwrapped-error-format",
       "path": "track_location_projection_example_test.go",
       "message_key": "unwrapped-error",
