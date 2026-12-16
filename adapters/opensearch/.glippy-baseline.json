@@ -1,0 +1,124 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "call-without-context",
+      "path": "benchmark_evidence_test.go",
+      "message_key": "call-without-context",
+      "source_fingerprint": "deeda149ade38874f53ce18df5d2903e17af1f8060efe6db4a3bccef36af6623",
+      "count": 3
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "bulk.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "8eaa8f0a1fa5e468348b46124f8cfc7c93297765489235547aec788badc45774",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "bulk_test.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "c12e7f86b6f8301ba2c75721052f5236c86616968d611a8cef7b67e8efa8d6fb",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "config.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "c59b2b2a2c8fdefff97cdec785ccaf9987b6c081561339106172b58a09a5ce4f",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "coverage_contract_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "004744fe9a6f4ea9d7e4c70010ef25c8a0a6fe05302dd9412f75a67beead910b",
+      "count": 1
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "evidence_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "73541ed18b1a4d28e5b0e760328416dc77561bc4f60c0d8f0dcd6943b031159b",
+      "count": 1
+    },
+    {
+      "rule_id": "unwrapped-error-format",
+      "path": "evidence_test.go",
+      "message_key": "unwrapped-error",
+      "source_fingerprint": "d3a12be2fa0a13b651a3ce637235e8c8697553578a03efbb8f004dc788228ca4",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "internal_helpers_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "58201e4a8f21fb7b867a7f0d34d2103165a7d7c6038fd954117a51f56bf2a210",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "internal_helpers_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "58201e4a8f21fb7b867a7f0d34d2103165a7d7c6038fd954117a51f56bf2a210",
+      "count": 18
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "internal_helpers_test.go",
+      "message_key": "nil-method-call",
+      "source_fingerprint": "d9bd8f14dc7135c354fcd274652568d5c6e05c70eee762c6c59dfde477c24c21",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "mutation_contract_test.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "36484d70f46dc0394f6a20a6f91387eb5c0122fac5dc4cf8c0c1df482aa1e49a",
+      "count": 13
+    },
+    {
+      "rule_id": "resource-not-closed",
+      "path": "mutation_contract_test.go",
+      "message_key": "resource-not-closed",
+      "source_fingerprint": "9a9ccae93ba4272e534f71e5600fe2098ec223719d568a4daccb7015e5260a4e",
+      "count": 1
+    },
+    {
+      "rule_id": "unwrapped-error-format",
+      "path": "track_location_projection_example_test.go",
+      "message_key": "unwrapped-error",
+      "source_fingerprint": "8fbd0a9c40e8f53590e3832c352f0fe229f5d6a9fcd2c65d03389641ca77efee",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "write.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "cb7f41833b1da5d769b0d0a44daf0160bc0f78ed4cd979d0ada0b1fa52ce807f",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "write.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "f7ef45c610faa3564fe6d5bc5e258197ffe047ae998058dc07321c41937c00e4",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "write.go",
+      "message_key": "nil-field-access",
+      "source_fingerprint": "8050806d93599eba315b312f1d8213f31a57f0cedb67e347386d464ba66a4ddd",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "write_test.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "1fc24b81d57c0df1e70841ea91e49a62c8f72d1ca4e2a06dd49e4a602b7f9029",
+      "count": 1
+    }
+  ]
+}
