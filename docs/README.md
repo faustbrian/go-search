@@ -21,12 +21,8 @@
 - [Support](../SUPPORT.md)
 - [Security reporting](../SECURITY.md)
 - [Release notes](../CHANGELOG.md)
-- [Versioned Golib ecosystem index](https://github.com/faustbrian/go-library-tools/tree/v1.5.3/docs/ecosystem)
 
 ## OpenSearch adapter
-
-These repository-indexed destinations are included in the shared native
-documentation link and anchor check.
 
 - [Module entry point](../adapters/opensearch/README.md)
 - [Executable example](../adapters/opensearch/example_test.go)
@@ -49,4 +45,3 @@ documentation link and anchor check.
 - [Security reporting](../SECURITY.md)
 - [Adapter release notes](../adapters/opensearch/CHANGELOG.md)
 - [Deprecation policy](../DEPRECATION.md)
-- [Integration and data movement family](https://github.com/faustbrian/go-library-tools/blob/v1.5.3/docs/ecosystem/design-language.md#package-families-and-selection)

@@ -14,6 +14,17 @@ All notable changes to this module are documented here.
   and resource ownership, callback cooperation, and reconciliation divergence
   without changing executable behavior.
 
+### Changed
+
+- Run CI with this repository's own `scripts/check.sh` and standard tools
+  pinned in `tools/go.mod`: `go vet`, race-enabled tests, glippy, govulncheck,
+  gosec, gitleaks and apidiff. The OpenSearch adapter's integration tests run
+  against the pinned OpenSearch image, started by the repository's own
+  `tools/testenv`. The repository no longer depends on go-library-tools;
+  `.golib.yaml`, `modules.json`, `packages.json`, the root Makefile and
+  `verification/package.mk`, the cspell setup, the API text baselines and the
+  `.verification` evidence are removed.
+
 ## 1.2.0 - 2026-10-22
 
 ### Changed
