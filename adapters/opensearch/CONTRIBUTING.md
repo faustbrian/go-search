@@ -3,9 +3,10 @@
 Changes must preserve core contracts, explicit capabilities, no implicit retry,
 bounded decoding, secret-safe failures, transport ownership, and lifecycle
 authorization. Add real OpenSearch evidence for protocol behavior and update the
-compatibility documentation and changelog. Run `golib check --module
-adapters/opensearch` from the repository root; the shared executor owns
-task-scoped Go caches. OpenSearch-dependent checks run in hosted CI.
+compatibility documentation and changelog. Run `scripts/check.sh` from the
+repository root. OpenSearch-dependent integration tests run in hosted CI; see
+[contributor verification](../../CONTRIBUTING.md#verification) to run them
+locally.
 
 Changes to parsing, request encoding, response validation, retry ownership,
 pagination, version handling, or lifecycle semantics must update the

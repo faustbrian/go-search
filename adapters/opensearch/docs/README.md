@@ -29,4 +29,3 @@ versions, security, performance, testing, support, and ecosystem navigation.
 - [Adapter release notes](../CHANGELOG.md)
 - [Repository support](../../../SUPPORT.md)
 - [Security reporting](../../../SECURITY.md)
-- [Versioned Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.5.3/docs/ecosystem/README.md)

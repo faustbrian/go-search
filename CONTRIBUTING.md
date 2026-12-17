@@ -4,7 +4,8 @@
 
 1. Read [`AGENTS.md`](AGENTS.md) and the affected module's docs.
 2. Run standalone Go tests in the affected module.
-3. Identify owned dependencies and reverse dependants in `modules.json`.
+3. Identify dependants among this repository's modules (`.` and
+   `adapters/opensearch`).
 4. Preserve unrelated work and generated/corpus provenance.
 
 ## Changes
@@ -26,8 +27,7 @@ source pin is release-blocking; peer behavior cannot silently select policy.
 OpenSearch adapter changes must also update its
 [decision register](adapters/opensearch/docs/specification-decisions.md).
 
-Full scheduled and release mutation gates must finish with zero surviving viable
-mutants. Local mutation is optional, not a universal contribution prerequisite.
+Mutation testing is optional and local, not a required PR status.
 
 Do not add package-local workflows, permanent replacements, machine-specific
 paths, bypass flags, broad mutation exclusions, or aggregate quality metrics
@@ -44,55 +44,55 @@ GOWORK=off go test ./...
 (cd adapters/opensearch && GOWORK=off go test ./...)
 ```
 
-These tests include fuzz seeds and saved corpus regressions. With the
-checksum-pinned public verifier selected by `.golib.yaml`, use:
+These tests include fuzz seeds and saved corpus regressions.
+
+`scripts/check.sh` runs the same checks as CI: `go vet`, `go test -race`, the
+glippy lint configured in `.glippy.toml`, govulncheck and gosec, for every
+module. Tool versions are pinned in `tools/go.mod`, so the Go toolchain is the
+only prerequisite. Run one step with `scripts/check.sh test` (or `vet`, `lint`,
+`vuln`, `gosec`). `API_BASE=<commit> scripts/check.sh api` fails on
+incompatible API changes since that commit; CI runs it against the pull
+request's base. CI also runs the root and adapter contract checks (repeated
+stress, leak, fault and soak tests, image pins, operational artifacts and
+clean consumers) and a short fuzz smoke for each registered fuzz target.
+
+The adapter's `integration` tests need a live OpenSearch node. `tools/testenv`
+starts the image pinned in `adapters/opensearch/scripts/opensearch-images.env`
+in Docker, runs a command with `OPENSEARCH_URL` and
+`OPENSEARCH_EXPECTED_VERSION` set and removes the node again; CI runs:
 
 ```bash
-make inventory
-make check
-make ci
+cd tools && GOWORK=off go run ./testenv -services=opensearch \
+  -opensearch-images=../adapters/opensearch/scripts/opensearch-images.env -- \
+  bash -c 'cd ../adapters/opensearch && GOWORK=off go test -tags=integration -count=1 -timeout=20m ./...'
 ```
 
-`check` and `ci` select bounded local checks. The adapter manifest still requires
-OpenSearch and the `integration` test tag: the service-aware Make route may
-require Docker and is not equivalent to the untagged commands above. Ordinary
-CI consumes the public verifier binary. The adapter's bounded race selection
-checks PIT duplicate ownership/concurrent use, idempotent release after close
-and reentrant clock callbacks without broad stress campaigns.
-
-Short active exploration selects one target; optional local mutation selects
-one package:
+Short active exploration selects one target:
 
 ```bash
 GOMAXPROCS=2 GOWORK=off go test -run '^$' -fuzz '^FuzzCursorDecode$' -fuzztime=2s -parallel=1 -timeout=2m .
-golib mutation --module . --package .
 ```
 
-`make check-full` retains full assurance for both modules: all eight native
-fuzz campaigns, root and adapter contracts, repeated stress/leak/fault/soak,
-clean consumers, benchmarks, conformance and rolling-upgrade interoperability.
-The adapter Makefile also provides bounded `check` and explicit `check-full`.
-Backend changes retain the exact-version [real-cluster contracts](adapters/opensearch/docs/real-cluster-testing.md),
+The adapter Makefile keeps the explicit conformance (`make -C
+adapters/opensearch conformance`: pinned specification sources, version and
+security matrices) and interoperability (`make -C adapters/opensearch
+interoperability`: rolling upgrade) campaigns; CI does not run them. Backend
+changes retain the exact-version [real-cluster contracts](adapters/opensearch/docs/real-cluster-testing.md),
 including security, mixed-version peers and benchmark sampling. Tagged live
 tests require a disposable `OPENSEARCH_URL` and matching
 `OPENSEARCH_EXPECTED_VERSION`; never use a shared or production service.
-Public API changes retain root/adapter compatibility and direct-consumer
-checks; release rehearsal is `golib release dry-run --all`. A local pass is not
-full assurance, hosted-CI or release qualification. Report unavailable, skipped
-and failed boundaries honestly.
+Report unavailable, skipped and failed boundaries honestly.
+
+glippy accepts the existing findings recorded in each module's
+`.glippy-baseline.json`; new findings fail. Fix a finding, or suppress it
+inline with `//glippy:ignore <rule> <reason>`. Secret scanning runs gitleaks
+with `.gitleaks.toml`; reviewed false positives go in `.gitleaksignore` as
+exact finding fingerprints.
 
 ## Adding A Module
 
 Follow [repository structure policy](AGENTS.md#repository-structure). New modules
-require an explicit purpose, ownership boundary, dependency review, package
-catalog entry, full quality gates, documentation, changelog, license, security
-policy, compatibility plan, and release dry-run.
+require an explicit purpose, ownership boundary, dependency review, full
+quality gates, documentation, changelog, license, security policy and
+compatibility plan.
 
-## Source Documentation
-
-Install the checksum-pinned public verifier declared in `.golib.yaml`.
-`make source-docs-check` validates objective Go comment, marker, link and
-generated-producer structure; `make check`, `make check-full` and `make ci`
-require it before their existing checks. Shared CI runs the same strict
-contract and includes its result in Required. This is structural enforcement,
-not a substitute for source-truth review or behavioral verification.

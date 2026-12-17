@@ -162,17 +162,11 @@ privately through [SECURITY.md](SECURITY.md). See [examples](docs/adoption.md),
 GOWORK=off go test ./...
 ```
 
-`make check` and `make ci` select bounded verification with the pinned public
-verifier; `make check-full` retains full assurance. The Make route includes the
-adapter's OpenSearch service and integration-tag requirements, unlike untagged
-root Go tests. See [contributor verification](CONTRIBUTING.md#verification) for
-isolated module tests, focused fuzzing, optional local mutation and real-cluster
-qualification. The executor creates task-owned disposable Go caches.
-
-For shared package families, selection guidance, ownership, and lifecycle
-vocabulary, see the versioned [v1.5.3 Golib ecosystem
-index](https://github.com/faustbrian/go-library-tools/tree/v1.5.3/docs/ecosystem)
-and its [Integration and data movement family](https://github.com/faustbrian/go-library-tools/blob/v1.5.3/docs/ecosystem/design-language.md#package-families-and-selection).
+`scripts/check.sh` runs the same checks as CI. CI also runs the adapter's
+integration tests against a live OpenSearch node, unlike untagged root Go
+tests. See [contributor verification](CONTRIBUTING.md#verification) for
+isolated module tests, integration tests, focused fuzzing and real-cluster
+qualification.
 
 ## License
 
